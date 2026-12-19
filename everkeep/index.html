@@ -1,0 +1,1265 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>EverKeep · 个人收藏与记忆数字展馆</title>
+<meta name="description" content="把珍贵的收藏与记忆，变成属于自己的数字展馆。">
+<style>
+:root{
+  --bg:#0f0e0c; --bg2:#171410; --panel:#1d1a15; --panel2:#26221b;
+  --line:rgba(216,181,107,.22); --line-soft:rgba(255,255,255,.08);
+  --gold:#d8b56b; --gold2:#b8934a; --ink:#f4ecdc; --ink-dim:#b8ae9c; --ink-faint:#8a8172;
+  --danger:#e07856; --ok:#8fc98a; --radius:18px;
+  --shadow:0 24px 60px rgba(0,0,0,.5);
+}
+html[data-theme="ocean"]{--bg:#0a0f14;--bg2:#101820;--panel:#141e28;--panel2:#1d2a38;--gold:#8fc3e8;--gold2:#5f97bd;--line:rgba(143,195,232,.28)}
+html[data-theme="crimson"]{--bg:#130c0d;--bg2:#1c1214;--panel:#231619;--panel2:#2f1e22;--gold:#e2a58c;--gold2:#bd7a5f;--line:rgba(226,165,140,.28)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{background:
+  radial-gradient(1100px 480px at 50% -6%,rgba(255,226,160,.10),transparent 60%),
+  repeating-linear-gradient(90deg,rgba(255,255,255,.016) 0 1px,transparent 1px 150px),
+  linear-gradient(180deg,var(--bg2) 0%,var(--bg) 360px,var(--bg) 100%);
+  color:var(--ink);position:relative;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+  min-height:100vh;-webkit-font-smoothing:antialiased}
+body:after{content:"";position:absolute;left:0;right:0;bottom:0;height:170px;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,transparent,rgba(0,0,0,.32) 34%,rgba(24,17,10,.92));
+  border-top:1px solid rgba(255,230,170,.07)}
+button{font-family:inherit;cursor:pointer}
+input,select,textarea{font-family:inherit}
+a{color:var(--gold)}
+.hidden{display:none!important}
+
+/* ---------- 顶栏 ---------- */
+header{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgba(15,14,12,.82);border-bottom:1px solid var(--line-soft)}
+.bar{max-width:1120px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.logo{font-family:Georgia,"Songti SC",serif;font-size:22px;letter-spacing:.5px;color:var(--ink);text-decoration:none;white-space:nowrap}
+.logo b{color:var(--gold);font-weight:600}
+nav{display:flex;gap:6px;margin-left:auto}
+nav button{background:transparent;border:1px solid transparent;color:var(--ink-dim);padding:8px 14px;border-radius:999px;font-size:14px}
+nav button.on{color:var(--ink);border-color:var(--line);background:rgba(216,181,107,.08)}
+.btn{background:linear-gradient(180deg,var(--gold),var(--gold2));color:#241c0d;border:none;padding:10px 18px;border-radius:999px;font-size:14px;font-weight:600;box-shadow:0 6px 18px rgba(0,0,0,.3)}
+.btn:active{transform:translateY(1px)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line);box-shadow:none;font-weight:500}
+.btn.small{padding:7px 13px;font-size:13px}
+.btn.danger{background:transparent;border:1px solid rgba(224,120,86,.5);color:var(--danger);box-shadow:none;font-weight:500}
+
+main{max-width:1120px;margin:0 auto;padding:0 20px 90px;position:relative;z-index:1}
+
+/* ---------- Hero ---------- */
+.hero{text-align:center;padding:48px 10px 30px;margin-top:24px;border-top:1px solid var(--line);border-bottom:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,236,190,.05),transparent 70%)}
+.hero .en{font-family:Georgia,serif;font-size:clamp(30px,6vw,52px);line-height:1.15;font-weight:500}
+.hero .en em{color:var(--gold);font-style:italic}
+.hero .zh{margin-top:14px;color:var(--ink-dim);font-size:16px;letter-spacing:2px}
+.hero .stats{margin-top:26px;display:flex;justify-content:center;gap:34px;color:var(--ink-faint);font-size:13px}
+.hero .stats b{display:block;font-size:22px;color:var(--ink);font-family:Georgia,serif;font-weight:500}
+
+/* ---------- 展馆 ---------- */
+.g-head{display:flex;align-items:flex-end;gap:14px;flex-wrap:wrap;margin:26px 0 14px}
+.g-head h2{font-family:Georgia,"Songti SC",serif;font-size:26px;font-weight:500}
+.g-head p{color:var(--ink-faint);font-size:13px;margin-top:4px}
+.layouts{display:flex;gap:6px;margin-left:auto;background:var(--panel);border:1px solid var(--line-soft);padding:4px;border-radius:999px}
+.layouts button{background:transparent;border:none;color:var(--ink-dim);font-size:13px;padding:7px 13px;border-radius:999px}
+.layouts button.on{background:rgba(216,181,107,.16);color:var(--gold)}
+
+.cabinet{position:relative;border-radius:24px;border:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(255,236,190,.07),rgba(255,255,255,.015) 40%,rgba(0,0,0,.25));
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,240,200,.15);overflow:hidden}
+.cabinet:before{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;
+  background:radial-gradient(600px 260px at 50% 0%,rgba(255,214,140,.14),transparent 70%)}
+.stage{position:relative;height:min(62vh,520px);min-height:340px}
+model-viewer{width:100%;height:100%;--poster-color:transparent;background:transparent}
+.stage .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:10px}
+.stage .fallback .big{font-size:110px;filter:drop-shadow(0 18px 24px rgba(0,0,0,.5))}
+.stage .fallback img{max-height:78%;max-width:82%;border-radius:14px;box-shadow:0 24px 50px rgba(0,0,0,.55);object-fit:contain}
+.stage .loading{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-dim);font-size:14px;letter-spacing:3px;z-index:2;background:rgba(15,14,12,.25)}
+.stage .pedestal{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);width:230px;height:26px;border-radius:50%;
+  background:radial-gradient(closest-side,rgba(0,0,0,.55),transparent);z-index:0}
+.plaque{position:relative;z-index:4;display:flex;gap:14px;align-items:center;flex-wrap:wrap;
+  border-top:1px solid var(--line-soft);background:rgba(10,9,8,.55);padding:16px 20px}
+.plaque .t{font-family:Georgia,"Songti SC",serif;font-size:20px}
+.plaque .s{color:var(--ink-dim);font-size:13px;margin-top:3px;line-height:1.6;max-width:560px}
+.plaque .acts{margin-left:auto;display:flex;gap:8px;flex-wrap:wrap}
+.thumbs{display:flex;gap:10px;overflow-x:auto;padding:14px 2px 4px}
+.thumb{flex:0 0 auto;width:74px;text-align:center;background:var(--panel);border:1px solid var(--line-soft);border-radius:14px;padding:9px 6px 7px;color:var(--ink-dim)}
+.thumb.on{border-color:var(--gold);color:var(--ink);background:rgba(216,181,107,.09)}
+.thumb .ic{font-size:30px;line-height:1.2}
+.thumb img{width:44px;height:44px;object-fit:cover;border-radius:9px}
+.thumb .n{font-size:11px;margin-top:5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+.grid-cabs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}
+.minicab{border:1px solid var(--line);border-radius:18px;overflow:hidden;background:linear-gradient(180deg,rgba(255,236,190,.06),rgba(0,0,0,.22));cursor:pointer}
+.minicab .view{height:210px;position:relative}
+.minicab .view .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.minicab .view .fallback .big{font-size:74px}
+.minicab .view .fallback img{width:100%;height:100%;object-fit:cover}
+.minicab .meta{padding:12px 14px;border-top:1px solid var(--line-soft)}
+.minicab .meta .t{font-size:15px}
+.minicab .meta .s{color:var(--ink-faint);font-size:12px;margin-top:3px}
+.zone{margin-top:26px}
+.zone h3{font-family:Georgia,"Songti SC",serif;font-weight:500;font-size:19px;margin-bottom:12px}
+.zone h3 span{color:var(--gold);font-size:13px;margin-left:8px;letter-spacing:1px}
+
+/* ---------- 博物馆陈列墙 ---------- */
+.museum-wall{position:relative;border-radius:26px;padding:48px 26px 34px;border:1px solid var(--line);
+  background:
+    radial-gradient(760px 220px at 50% 0%,rgba(255,226,160,.09),transparent 70%),
+    linear-gradient(180deg,rgba(255,255,255,.035),rgba(0,0,0,.30) 78%),
+    var(--panel);
+  box-shadow:var(--shadow), inset 0 1px 0 rgba(255,240,200,.10)}
+.wall-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:40px 26px}
+.frame{position:relative}
+.frame:before{content:"";position:absolute;left:50%;top:-38px;transform:translateX(-50%);width:210px;height:120px;z-index:2;pointer-events:none;
+  background:radial-gradient(closest-side,rgba(255,232,170,.14),transparent);clip-path:polygon(43% 0,57% 0,100% 100%,0 100%)}
+.fr-view{position:relative;border-radius:6px;padding:10px;
+  background:linear-gradient(145deg,var(--gold2),var(--gold) 30%,var(--gold2) 56%,var(--gold) 82%,var(--gold2));
+  box-shadow:0 18px 34px rgba(0,0,0,.5), inset 0 1px 0 rgba(255,255,255,.35)}
+.fr-mat{position:relative;height:212px;border-radius:3px;overflow:hidden;display:flex;align-items:center;justify-content:center;
+  background:radial-gradient(320px 200px at 50% 0%,rgba(255,220,150,.10),transparent),var(--panel2);
+  box-shadow:inset 0 0 0 1px rgba(0,0,0,.45), inset 0 12px 26px rgba(0,0,0,.35)}
+.fr-mat>img{width:100%;height:100%;object-fit:cover}
+.fr-mat>.big{font-size:76px}
+.fr-mat .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.fr-mat .fallback .big{font-size:76px}
+.fr-mat .fallback img{width:100%;height:100%;object-fit:cover}
+.fr-mat model-viewer{position:absolute;inset:0}
+.wall-plaque{margin:16px auto 0;max-width:92%;text-align:center;cursor:pointer;border-radius:4px;padding:10px 14px 11px;
+  background:linear-gradient(180deg,#f7f0de,#eadfc4);color:#3a352a;box-shadow:0 8px 18px rgba(0,0,0,.35)}
+.wall-plaque .t{font-family:Georgia,"Songti SC",serif;font-size:16px;color:#2e2a20}
+.wall-plaque .s{font-size:11.5px;color:#7a7261;margin-top:3px;letter-spacing:.6px}
+.wall-plaque .story{font-size:12px;color:#5c5546;margin-top:6px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+
+/* ---------- 藏品 ---------- */
+.tools{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:22px 0 16px}
+.search{flex:1;min-width:200px;background:var(--panel);border:1px solid var(--line-soft);border-radius:999px;padding:11px 18px;color:var(--ink);font-size:14px;outline:none}
+.search:focus{border-color:var(--line)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chip{background:var(--panel);border:1px solid var(--line-soft);color:var(--ink-dim);padding:8px 14px;border-radius:999px;font-size:13px}
+.chip.on{color:var(--gold);border-color:var(--line);background:rgba(216,181,107,.09)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
+.card{background:var(--panel);border:1px solid var(--line-soft);border-radius:var(--radius);overflow:hidden;cursor:pointer;transition:transform .15s,border-color .15s}
+.card:hover{transform:translateY(-3px);border-color:var(--line)}
+.card .cover{height:170px;display:flex;align-items:center;justify-content:center;background:radial-gradient(300px 160px at 50% 0%,rgba(255,220,150,.1),transparent),var(--panel2);position:relative}
+.card .cover .big{font-size:66px}
+.card .cover img{width:100%;height:100%;object-fit:cover}
+.badge3d{position:absolute;top:10px;right:10px;background:rgba(10,9,8,.72);border:1px solid var(--line);color:var(--gold);font-size:11px;padding:4px 9px;border-radius:999px;letter-spacing:1px}
+.card .body{padding:14px 16px 16px}
+.card .t{font-size:16px;font-family:Georgia,"Songti SC",serif}
+.card .s{color:var(--ink-dim);font-size:13px;line-height:1.65;margin-top:6px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tags{margin-top:10px;display:flex;gap:6px;flex-wrap:wrap}
+.tag{font-size:11px;color:var(--ink-dim);border:1px solid var(--line-soft);padding:3px 9px;border-radius:999px}
+.card .foot{display:flex;gap:8px;margin-top:13px}
+.empty{text-align:center;color:var(--ink-faint);padding:70px 20px;border:1px dashed var(--line-soft);border-radius:var(--radius);line-height:2}
+
+/* ---------- 表单 ---------- */
+.form{max-width:640px;margin:26px auto 0;background:var(--panel);border:1px solid var(--line-soft);border-radius:22px;padding:26px}
+.form h2{font-family:Georgia,"Songti SC",serif;font-weight:500;font-size:23px;margin-bottom:6px}
+.form .hint{color:var(--ink-faint);font-size:13px;line-height:1.7;margin-bottom:18px}
+.f{margin-bottom:16px}
+.f label{display:block;font-size:13px;color:var(--ink-dim);margin-bottom:7px}
+.f label b{color:var(--danger);font-weight:400}
+.f input[type=text],.f input[type=date],.f select,.f textarea{width:100%;background:var(--bg2);border:1px solid var(--line-soft);border-radius:12px;color:var(--ink);padding:12px 14px;font-size:14px;outline:none}
+.f input:focus,.f select:focus,.f textarea:focus{border-color:var(--line)}
+.f textarea{min-height:110px;resize:vertical;line-height:1.7}
+.up{border:1.5px dashed var(--line);border-radius:14px;padding:20px;text-align:center;color:var(--ink-dim);font-size:13px;line-height:1.8;cursor:pointer}
+.up:hover{background:rgba(216,181,107,.05)}
+.up img{max-width:180px;max-height:150px;border-radius:10px;margin-bottom:8px}
+.f .note{font-size:12px;color:var(--ink-faint);margin-top:6px;line-height:1.6}
+
+/* ---------- 照片转台 ---------- */
+.spin-view{position:relative;width:100%;height:100%;min-height:220px;overflow:hidden;touch-action:pan-y;cursor:grab}
+.spin-view:active{cursor:grabbing}
+.spin-view img{width:100%;height:100%;object-fit:contain;display:block;pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+.spin-badge{position:absolute;left:10px;top:10px;background:rgba(10,9,8,.72);border:1px solid var(--line);color:var(--gold);font-size:11px;padding:4px 10px;border-radius:999px;z-index:3}
+.spin-play{position:absolute;right:10px;bottom:10px;z-index:3;background:rgba(10,9,8,.72);border:1px solid var(--line);color:var(--ink);font-size:12px;padding:6px 13px;border-radius:999px;cursor:pointer}
+.spin-hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);color:var(--ink-dim);font-size:11px;letter-spacing:2px;z-index:2;pointer-events:none;text-shadow:0 1px 4px rgba(0,0,0,.6);white-space:nowrap}
+.spin-block{margin-top:16px}
+.spin-block .spin-view{height:300px;background:radial-gradient(400px 200px at 50% 0%,rgba(255,220,150,.07),transparent);border:1px solid var(--line-soft);border-radius:14px}
+
+/* ---------- 弹窗 ---------- */
+.mask{position:fixed;inset:0;background:rgba(5,4,3,.78);backdrop-filter:blur(6px);z-index:80;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--bg2);width:min(860px,100%);max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;border:1px solid var(--line);border-bottom:none}
+@media(min-width:720px){.mask{align-items:center;padding:24px}.sheet{border-radius:24px;border-bottom:1px solid var(--line)}}
+.sheet .view{height:min(52vh,430px);position:relative;background:radial-gradient(500px 240px at 50% 0%,rgba(255,220,150,.1),transparent)}
+.sheet .view .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+.sheet .view .fallback .big{font-size:100px}
+.sheet .view .fallback img{max-height:92%;max-width:90%;object-fit:contain;border-radius:12px}
+.sheet .info{padding:22px 24px 28px}
+.sheet .info h3{font-family:Georgia,"Songti SC",serif;font-size:24px;font-weight:500}
+.meta-line{color:var(--ink-faint);font-size:13px;margin-top:8px;line-height:1.9}
+.story{margin-top:16px;line-height:1.9;font-size:15px;color:#e9e0cd;background:rgba(216,181,107,.05);border:1px solid var(--line-soft);border-radius:14px;padding:16px 18px;white-space:pre-wrap}
+.sheet .acts{display:flex;gap:8px;margin-top:20px;flex-wrap:wrap}
+.x{position:absolute;top:12px;right:12px;z-index:5;width:36px;height:36px;border-radius:50%;border:1px solid var(--line-soft);background:rgba(10,9,8,.7);color:var(--ink);font-size:16px}
+
+.visitor-banner{background:linear-gradient(90deg,rgba(216,181,107,.18),rgba(216,181,107,.05));border:1px solid var(--line);color:var(--ink);border-radius:14px;padding:12px 16px;font-size:13px;margin-top:18px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+footer{max-width:1120px;margin:0 auto;padding:0 20px 40px;color:var(--ink-faint);font-size:12px;line-height:2;text-align:center}
+footer button{background:none;border:none;color:var(--ink-faint);text-decoration:underline;font-size:12px}
+.toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(20px);background:#2b2517;border:1px solid var(--line);color:var(--ink);padding:11px 20px;border-radius:999px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:var(--shadow)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.g-tools{display:flex;gap:8px;flex-wrap:wrap;margin:2px 0 6px}
+.minicab .view.coverview{display:flex;align-items:center;justify-content:center;background:radial-gradient(300px 160px at 50% 0%,rgba(255,220,150,.08),transparent),var(--panel2)}
+.minicab .view.coverview>img{width:100%;height:100%;object-fit:cover}
+.minicab .view.coverview>.big{font-size:74px}
+.hint3d{position:absolute;left:10px;bottom:10px;background:rgba(10,9,8,.72);border:1px solid var(--line);color:var(--gold);font-size:11px;padding:4px 9px;border-radius:999px}
+.more-photos{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.more-photos img{width:104px;height:104px;object-fit:cover;border-radius:12px;border:1px solid var(--line-soft)}
+.mp-prev{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.mp-item{position:relative}
+.mp-item img{width:84px;height:84px;object-fit:cover;border-radius:10px;border:1px solid var(--line-soft);display:block}
+.mp-item button{position:absolute;top:-7px;right:-7px;width:22px;height:22px;border-radius:50%;border:1px solid var(--line);background:#2b2517;color:var(--ink);font-size:12px;line-height:1}
+.theme-cards{display:flex;gap:10px;flex-wrap:wrap}
+.theme-card{flex:1;min-width:120px;border:1px solid var(--line-soft);border-radius:14px;padding:14px;cursor:pointer;text-align:center;color:var(--ink-dim);background:var(--bg2)}
+.theme-card.on{border-color:var(--gold);color:var(--ink)}
+.theme-card .dot{width:30px;height:30px;border-radius:50%;margin:0 auto 8px}
+.sortsel{background:var(--panel);border:1px solid var(--line-soft);border-radius:999px;padding:10px 14px;color:var(--ink);font-size:13px;outline:none}
+.minicab .view model-viewer{position:absolute;inset:0;width:100%;height:100%}
+.minicab .view .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column}
+.minicab .view .fallback .big{font-size:64px}
+.minicab .view .fallback img{width:100%;height:100%;object-fit:cover}
+.stage-tools{position:absolute;top:12px;right:12px;z-index:6;display:flex;gap:8px}
+.stage-tools button{background:rgba(10,9,8,.72);border:1px solid var(--line);color:var(--ink);font-size:12px;padding:7px 12px;border-radius:999px}
+.stage-tools button.on{color:var(--gold);border-color:var(--gold)}
+.meta .row{display:flex;align-items:center;gap:8px}
+.meta .row .btn{margin-left:auto}
+@media(max-width:640px){ nav button{padding:8px 10px;font-size:13px} .logo{font-size:19px} .stage{height:52vh} }
+</style>
+</head>
+<body>
+<header>
+  <div class="bar">
+    <a class="logo" href="#" onclick="return go('gallery')">Ever<b>Keep</b></a>
+    <nav id="mainNav">
+      <button data-nav="gallery" class="on" onclick="go('gallery')">我的展馆</button>
+      <button data-nav="collections" onclick="go('collections')">我的藏品</button>
+      <button data-nav="add" onclick="go('add')">添加展品</button>
+    </nav>
+    <button class="btn ghost small" id="visitorBtn" onclick="toggleVisitor()">访客预览</button>
+  </div>
+</header>
+
+<main>
+  <!-- ============ 展馆页 ============ -->
+  <section id="page-gallery">
+    <div class="hero">
+      <div class="en">Your memories deserve <em>a place.</em></div>
+      <div class="zh">把珍贵的收藏与记忆，变成属于自己的数字展馆</div>
+      <div class="stats">
+        <div><b id="statTotal">0</b>件展品</div>
+        <div><b id="statModel">0</b>件 3D 模型</div>
+        <div><b id="statStory">0</b>篇收藏故事</div>
+      </div>
+    </div>
+
+    <div class="visitor-banner hidden" id="visitorBanner">
+      <span>👀 你正在以访客视角浏览这个展馆——访客只能看，不能改。V0 里这是本机预览，真正的公开链接要等接后端之后。</span>
+      <button class="btn small" onclick="toggleVisitor()">退出预览</button>
+    </div>
+
+    <div class="g-head">
+      <div>
+        <h2 id="galleryTitle">涵翼的记忆展馆</h2>
+        <p id="galleryDesc">所有展品都陈列在这面墙上。拖动可以旋转展品，点开任意一件，看它背后的故事。</p>
+      </div>
+      <div class="layouts" id="layoutSwitch">
+        <button data-layout="wall" class="on">陈列墙</button>
+        <button data-layout="single">单件珍藏</button>
+        <button data-layout="zone">主题展区</button>
+      </div>
+    </div>
+
+    <div class="g-tools">
+      <button class="btn ghost small owner-only" onclick="openSettings()">⚙️ 展馆设置</button>
+      <button class="btn ghost small owner-only" onclick="exportSharePage()">🔗 导出分享页</button>
+      <button class="btn ghost small owner-only" onclick="exportBackup()">⬇ 导出备份</button>
+      <button class="btn ghost small owner-only" onclick="document.getElementById('importFile').click()">⬆ 导入备份</button>
+      <input type="file" id="importFile" accept=".json,application/json" class="hidden">
+    </div>
+
+    <!-- 布局W：博物馆陈列墙（所有展品上墙） -->
+    <div id="layout-wall"><div class="museum-wall"><div class="wall-grid" id="wallGrid"></div></div></div>
+
+    <!-- 布局A：单件珍藏 -->
+    <div id="layout-single" class="hidden">
+      <div class="cabinet">
+        <div class="stage" id="stage"></div>
+        <div class="plaque" id="plaque"></div>
+      </div>
+      <div class="thumbs" id="thumbs"></div>
+    </div>
+
+    <!-- 布局B：多件收藏 -->
+    <div id="layout-multi" class="hidden"><div class="grid-cabs" id="gridCabs"></div></div>
+
+    <!-- 布局C：主题展区 -->
+    <div id="layout-zone" class="hidden"></div>
+
+    <div class="empty hidden" id="galleryEmpty">展馆还空着。<br>先去添加第一件展品吧，它值得有一个位置。</div>
+  </section>
+
+  <!-- ============ 藏品页 ============ -->
+  <section id="page-collections" class="hidden">
+    <div class="g-head"><div><h2>我的藏品</h2><p>所有收进 EverKeep 的东西都在这里。</p></div></div>
+    <div class="tools">
+      <input class="search" id="searchInput" type="text" placeholder="搜索展品名称、标签……">
+      <select class="sortsel" id="sortSelect">
+        <option value="new">最近添加</option>
+        <option value="date">收藏日期</option>
+        <option value="name">名称排序</option>
+      </select>
+      <div class="chips" id="catChips"></div>
+    </div>
+    <div class="cards" id="cards"></div>
+    <div class="empty hidden" id="collEmpty">没有找到符合条件的展品。</div>
+  </section>
+
+  <!-- ============ 添加/编辑页 ============ -->
+  <section id="page-add" class="hidden">
+    <form class="form" id="itemForm">
+      <h2 id="formTitle">添加展品</h2>
+      <p class="hint">先把东西收进来、把故事写下来。3D 模型可以现在贴链接或传 GLB 文件，也可以以后再补——V0 还没有接 AI 生成，那一步等验证完展示效果再花钱接。</p>
+      <div class="f">
+        <label>展品名称 <b>*</b></label>
+        <input type="text" id="fTitle" placeholder="例如：陪了我三年的宇航员手办" required>
+      </div>
+      <div class="f">
+        <label>封面照片</label>
+        <div class="up" id="photoUp">📷 点击上传它的照片<br><span style="font-size:12px;color:var(--ink-faint)">照片会压缩后只存在这台设备的浏览器里</span></div>
+        <input type="file" id="fPhoto" accept="image/*" class="hidden">
+      </div>
+      <div class="f">
+        <label>分类</label>
+        <select id="fCategory">
+          <option>手办</option><option>模型</option><option>照片</option>
+          <option>纪念品</option><option>书籍</option><option>其他</option>
+        </select>
+      </div>
+      <div class="f">
+        <label>收藏日期</label>
+        <input type="date" id="fDate">
+      </div>
+      <div class="f">
+        <label>来源</label>
+        <input type="text" id="fSource" placeholder="购买 / 礼物 / 旅行带回 / 自己做的……">
+      </div>
+      <div class="f">
+        <label>没有照片时，用一个 emoji 当封面</label>
+        <input type="text" id="fEmoji" maxlength="4" placeholder="例如 🚀 🎸 📷 🧸">
+      </div>
+      <div class="f">
+        <label>它的故事</label>
+        <textarea id="fStory" placeholder="为什么收藏它？它陪你经历过什么？哪怕只写两三句，它就和一件普通商品不一样了。"></textarea>
+      </div>
+      <div class="f">
+        <label>相关照片（可选，最多 4 张）</label>
+        <div class="up" id="moreUp">🖼 点击添加和它有关的照片<br><span style="font-size:12px;color:var(--ink-faint)">比如当时的场景、合影、细节特写，会出现在展品详情里</span></div>
+        <input type="file" id="fMore" accept="image/*" multiple class="hidden">
+        <div class="mp-prev" id="morePreview"></div>
+      </div>
+      <div class="f">
+        <label>照片转台（可选，不用生成 3D 的办法）</label>
+        <div class="up" id="spinUp">🔄 点击上传一圈照片（至少 4 张）<br><span style="font-size:12px;color:var(--ink-faint)">围着它慢慢挪着拍，一圈 8~12 张最好，按拍摄顺序选；在展柜里拖动就能转着看</span></div>
+        <input type="file" id="fSpin" accept="image/*" multiple class="hidden">
+        <div class="mp-prev" id="spinPreview"></div>
+        <div class="note">转台和 3D 模型可以都有：有 3D 时主展台放 3D，转台出现在详情里；没有 3D 时，转台就是主角。</div>
+      </div>
+      <div class="f">
+        <label>标签（逗号分开）</label>
+        <input type="text" id="fTags" placeholder="例如：生日礼物, 2024, 最喜欢">
+      </div>
+      <div class="f">
+        <label>3D 模型链接（GLB，可选）</label>
+        <input type="text" id="fModelUrl" placeholder="https://…….glb">
+        <div class="note">也可以直接上传 GLB 文件（存在本机浏览器里，上限 80MB；超过 30MB 打开会慢一些）。选完文件，展馆会先给它做个小体检：多大、什么压缩、能不能打开，当场告诉你。没有模型也没关系，展馆会先用照片展示它。</div>
+        <div class="note" style="background:rgba(216,181,107,.07);border:1px solid var(--line-soft);border-radius:12px;padding:11px 13px;margin-top:10px;line-height:1.9">
+          📸 <b style="color:var(--ink)">想把照片变成 3D？</b>去 <a href="https://3d.hunyuan.tencent.com/" target="_blank" rel="noopener">腾讯混元 3D</a>（免费，微信/QQ 登录，每天有免费次数）：选「图生 3D」→ 上传一张正面、主体清楚、背景干净的照片 → 生成 → 预览满意后导出时选 <b style="color:var(--ink)">GLB</b> 格式 → 回到这里把 GLB 文件传上来，它就能进柜旋转了。有正、背、左、右多张角度的照片一起传，还原会更好。
+        </div>
+      </div>
+      <div class="f">
+        <div class="up" id="glbUp">🧊 点击上传 GLB 模型文件（可选）</div>
+        <input type="file" id="fGlb" accept=".glb,model/gltf-binary" class="hidden">
+        <div class="note" id="glbCheck" style="display:none;background:rgba(216,181,107,.07);border:1px solid var(--line-soft);border-radius:12px;padding:11px 13px;margin-top:10px;line-height:1.9"></div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <button type="submit" class="btn">保存展品</button>
+        <button type="button" class="btn ghost" onclick="go('collections')">取消</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- ============ 展馆设置页 ============ -->
+  <section id="page-settings" class="hidden">
+    <form class="form" id="settingsForm">
+      <h2>展馆设置</h2>
+      <p class="hint">给你的展馆起个名字、写句介绍、换个氛围。保存后立刻生效，也会写进导出的分享页里。</p>
+      <div class="f">
+        <label>展馆名称</label>
+        <input type="text" id="sTitle" placeholder="例如：涵翼的记忆展馆">
+      </div>
+      <div class="f">
+        <label>展馆介绍</label>
+        <textarea id="sDesc" style="min-height:76px" placeholder="一句话说说这个展馆里放的是什么……"></textarea>
+      </div>
+      <div class="f">
+        <label>展馆主题</label>
+        <div class="theme-cards" id="themeCards">
+          <div class="theme-card" data-theme="gold"><div class="dot" style="background:linear-gradient(135deg,#e6c67e,#8a6a2f)"></div>黑金博物馆</div>
+          <div class="theme-card" data-theme="ocean"><div class="dot" style="background:linear-gradient(135deg,#8fc3e8,#33566e)"></div>深海蓝</div>
+          <div class="theme-card" data-theme="crimson"><div class="dot" style="background:linear-gradient(135deg,#e2a58c,#7c4636)"></div>绛红画廊</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:6px">
+        <button type="submit" class="btn">保存设置</button>
+        <button type="button" class="btn ghost" onclick="go('gallery')">返回展馆</button>
+      </div>
+    </form>
+  </section>
+</main>
+
+<footer>
+  EverKeep V0.5 可玩原型 · 博物馆陈列墙（所有展品上墙展出）+ 本地解码器 + GLB 上传体检 + 照片转台 · 数据只保存在本机浏览器（localStorage + IndexedDB），换设备前请先用「导出备份」存一份；云端同步等接 Supabase 后解决。<br>
+  示例 3D 模型来自 modelviewer.dev 与 KhronosGroup 的公开测试模型，已打包在文件夹的 models 目录里（本地优先、远程备用），仅用于验证展示效果。照片转 3D 是后续阶段，不在本原型内。<br>
+  <button onclick="resetDemo()">恢复示例数据</button>
+</footer>
+
+<!-- 详情弹窗 -->
+<div class="mask hidden" id="detailMask">
+  <div class="sheet">
+    <div class="view" id="detailView"></div>
+    <div class="info" id="detailInfo"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// 解码器地址必须赶在 3D 组件加载之前写进这个全局配置：组件每次加载模型都会现读它，
+// 只设组件类上的静态属性会被它用默认值覆盖（实测踩过这个坑）。
+self.ModelViewerElement = {
+  dracoDecoderLocation: "./vendor/decoders/draco/",
+  ktx2TranscoderLocation: "./vendor/decoders/basis/",
+  meshoptDecoderLocation: "./vendor/decoders/meshopt/meshopt_decoder.js"
+};
+</script>
+<script type="module">
+// 3D 组件优先用文件夹里自带的，加载不到再走 CDN 备用
+import("./vendor/model-viewer.min.js")
+  .catch(function(){ return import("https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"); })
+  .then(function(mod){
+    // 解码器也用本地的：带 Draco / Meshopt / KTX2 压缩的模型，不用再去 Google 的服务器现下解码器（国内常被拦，这正是外部 GLB 打不开的老根源）
+    try{
+      var MVE = mod && mod.ModelViewerElement;
+      if(MVE){
+        MVE.dracoDecoderLocation = "./vendor/decoders/draco/";
+        MVE.ktx2TranscoderLocation = "./vendor/decoders/basis/";
+        MVE.meshoptDecoderLocation = "./vendor/decoders/meshopt/meshopt_decoder.js";
+      }
+    }catch(e){}
+  })
+  .catch(function(){ window.__mvFailed = true; })
+  .then(function(){ if(window.__ekBoot) window.__ekBoot(); });
+</script>
+<script>
+"use strict";
+/* ================= EverKeep V0 =================
+   无账号 / 无后端 / 不接 AI 生成。
+   数据：localStorage 存藏品信息与照片，IndexedDB 存用户上传的 GLB 文件。 */
+
+// ---------- 示例数据（模型为公开测试 GLB，仅验证展示效果） ----------
+var SEEDS = [
+  { id:"seed-astro", title:"宇航员手办", category:"手办", date:"2024-06-01", source:"示例展品",
+    story:"（示例故事）放在书桌正中间的一只宇航员。每次写作业写到烦，抬头看它一眼，就想起自己也是想去很远地方的人。\n\n真正的展品换成你自己的东西时，把这段删掉，写它和你的故事。",
+    tags:["示例展品","书桌"], emoji:"🚀", photo:null,
+    modelUrl:"https://modelviewer.dev/shared-assets/models/Astronaut.glb", modelLocal:"models/astronaut.glb", hasGlb:false },
+  { id:"seed-robot", title:"表情机器人模型", category:"模型", date:"2023-12-25", source:"示例展品 · 圣诞礼物",
+    story:"（示例故事）它会做好多表情，像一个不太会说话、但一直在陪你的朋友。有些东西值钱不是因为价格，是因为它在场的时间。",
+    tags:["示例展品","礼物"], emoji:"🤖", photo:null,
+    modelUrl:"https://modelviewer.dev/shared-assets/models/RobotExpressive.glb", modelLocal:"models/robot.glb", hasGlb:false },
+  { id:"seed-duck", title:"旅行带回的小鸭子", category:"纪念品", date:"2025-08-16", source:"示例展品 · 旅行",
+    story:"（示例故事）在一个不记得名字的小店里买的，当时就是觉得它站在货架上有点孤单。后来每次搬书桌、换房间，它都在——小东西记得路。",
+    tags:["示例展品","旅行"], emoji:"🦆", photo:null,
+    modelUrl:"https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/main/2.0/Duck/glTF-Binary/Duck.glb", modelLocal:"models/duck.glb", hasGlb:false },
+  { id:"seed-toycar", title:"红色玩具车模型", category:"模型", date:"2024-10-03", source:"示例展品",
+    story:"（示例故事）小时候够不着的东西，长大以后用另一种方式拥有了它。这辆车摆在柜子里，提醒我喜欢一样东西可以很久。",
+    tags:["示例展品","车模"], emoji:"🚗", photo:null,
+    modelUrl:"https://raw.githubusercontent.com/KhronosGroup/glTF-Sample-Models/main/2.0/ToyCar/glTF-Binary/ToyCar.glb", modelLocal:"models/toycar.glb", hasGlb:false },
+  { id:"seed-horse", title:"骏马摆件", category:"纪念品", date:"2025-02-14", source:"示例展品",
+    story:"（示例故事）它站得很稳，像随时要跑，又哪里都不去。把它放进多件收藏里，拖着转一圈，看看它背上的光。",
+    tags:["示例展品","摆件"], emoji:"🐎", photo:null,
+    modelUrl:"https://modelviewer.dev/shared-assets/models/Horse.glb", modelLocal:"models/horse.glb", hasGlb:false },
+  { id:"seed-spin-duck", title:"转台演示 · 小鸭子（照片版）", category:"纪念品", date:"2026-11-01", source:"功能演示",
+    story:"（演示）这件没有真的 3D 模型——它是「照片转台」：围着鸭子拍的 12 张照片连起来放，拖着就能转着看。不用生成、不用等、不用跳别的软件。你的手办、鞋、杯子、钢笔，都可以这样进柜：围着它慢慢挪，一圈拍 8~12 张，添加展品时选「照片转台」传上来就行。",
+    tags:["功能演示","照片转台"], emoji:"🦆", photo:"spin/duck/f00.jpg",
+    spin:["spin/duck/f00.jpg","spin/duck/f01.jpg","spin/duck/f02.jpg","spin/duck/f03.jpg","spin/duck/f04.jpg","spin/duck/f05.jpg","spin/duck/f06.jpg","spin/duck/f07.jpg","spin/duck/f08.jpg","spin/duck/f09.jpg","spin/duck/f10.jpg","spin/duck/f11.jpg"],
+    modelUrl:"", modelLocal:"", hasGlb:false }
+];
+var NEW_SEED_IDS = ["seed-toycar","seed-horse"];
+
+// ---------- 状态 ----------
+var LS_KEY = "everkeep_v0_items";
+var items = loadItems();
+var currentId = items.length ? items[0].id : null;
+var layout = "wall";
+var visitor = false;
+var editingId = null;
+var filterCat = "全部";
+var pendingPhoto = null;      // dataURL
+var pendingPhotoDirty = false;
+var pendingGlb = null;        // Blob
+var pendingMore = [];         // 相关照片 dataURL 数组
+var pendingSpin = [];         // 照片转台帧 dataURL 数组（顺序敏感）
+var glbUrls = {};             // id -> objectURL（本机上传的模型）
+var sortMode = "new";
+var autoRotate = true;
+
+// ---------- 展馆设置 ----------
+var SET_KEY = "everkeep_v0_settings";
+var settings = loadSettings();
+var settingsTheme = settings.theme || "gold";
+function loadSettings(){
+  try{
+    var raw = localStorage.getItem(SET_KEY);
+    if(raw){ var s = JSON.parse(raw); if(s && typeof s==="object") return s; }
+  }catch(e){}
+  return { title:"涵翼的记忆展馆", desc:"", theme:"gold" };
+}
+function saveSettings(){ try{ localStorage.setItem(SET_KEY, JSON.stringify(settings)); }catch(e){} }
+function applySettings(){
+  document.getElementById("galleryTitle").textContent = settings.title || "我的展馆";
+  if(settings.desc) document.getElementById("galleryDesc").textContent = settings.desc;
+  if(settings.theme && settings.theme!=="gold") document.documentElement.setAttribute("data-theme", settings.theme);
+  else document.documentElement.removeAttribute("data-theme");
+}
+function openSettings(){
+  document.getElementById("sTitle").value = settings.title||"";
+  document.getElementById("sDesc").value = settings.desc||"";
+  settingsTheme = settings.theme||"gold";
+  markThemeCards();
+  go("settings");
+}
+function markThemeCards(){
+  document.querySelectorAll("#themeCards .theme-card").forEach(function(c){
+    c.classList.toggle("on", c.getAttribute("data-theme")===settingsTheme);
+  });
+}
+
+function normalizeItem(it){
+  if(!Array.isArray(it.photos)) it.photos = [];
+  if(!Array.isArray(it.spin)) it.spin = [];
+  if(!Array.isArray(it.tags)) it.tags = [];
+  if(typeof it.hasGlb!=="boolean") it.hasGlb = !!it.hasGlb;
+  if(!it.modelLocal){
+    for(var i=0;i<SEEDS.length;i++){ if(SEEDS[i].id===it.id && SEEDS[i].modelLocal){ it.modelLocal = SEEDS[i].modelLocal; break; } }
+  }
+  return it;
+}
+function loadItems(){
+  try{
+    var raw = localStorage.getItem(LS_KEY);
+    if(raw){ var arr = JSON.parse(raw); if(Array.isArray(arr)) return arr.map(normalizeItem); }
+  }catch(e){}
+  return JSON.parse(JSON.stringify(SEEDS)).map(normalizeItem);
+}
+function saveItems(){
+  try{ localStorage.setItem(LS_KEY, JSON.stringify(items)); }
+  catch(e){ toast("存储空间不够了，照片可能存不下，去删几件旧展品试试"); }
+}
+function byId(id){ for(var i=0;i<items.length;i++) if(items[i].id===id) return items[i]; return null; }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function modelSrc(it){ if(!it) return ""; if(it.modelLocal) return it.modelLocal; if(it.modelUrl) return it.modelUrl; if(it.hasGlb && glbUrls[it.id]) return glbUrls[it.id]; return ""; }
+function hasModel(it){ return !!(it.modelLocal || it.modelUrl || it.hasGlb); }
+function hasSpin(it){ return !!(it && it.spin && it.spin.length>=4); }
+function spinHTML(it){
+  return '<div class="spin-view" data-spin="'+it.id+'"><img src="'+esc(it.spin[0])+'" alt="'+esc(it.title)+'">'+
+    '<span class="spin-badge">🔄 照片转台 · '+it.spin.length+' 张</span>'+
+    '<span class="spin-hint">← 拖 动 旋 转 →</span>'+
+    '<button type="button" class="spin-play">▶ 转起来</button></div>';
+}
+function wireSpin(container){
+  if(!container) return;
+  container.querySelectorAll(".spin-view").forEach(function(sv){
+    if(sv.dataset.wired) return; sv.dataset.wired="1";
+    var it = byId(sv.getAttribute("data-spin")); if(!it || !hasSpin(it)) return;
+    var frames = it.spin, n = frames.length, idx = 0, img = sv.querySelector("img");
+    frames.forEach(function(f){ var im = new Image(); im.src = f; });
+    var timer = null;
+    function show(i){ idx = ((i % n) + n) % n; img.src = frames[idx]; }
+    function play(){
+      if(timer) return;
+      var b = sv.querySelector(".spin-play"); if(b) b.textContent = "⏸ 暂停";
+      timer = setInterval(function(){
+        if(!document.body.contains(sv)){ clearInterval(timer); timer = null; return; }
+        show(idx + 1);
+      }, 110);
+    }
+    function stop(){
+      if(timer){ clearInterval(timer); timer = null; }
+      var b = sv.querySelector(".spin-play"); if(b) b.textContent = "▶ 转起来";
+    }
+    var btn = sv.querySelector(".spin-play");
+    if(btn) btn.addEventListener("click", function(e){ e.stopPropagation(); if(timer) stop(); else play(); });
+    var dragging = false, lastX = 0, acc = 0;
+    sv.addEventListener("pointerdown", function(e){ dragging = true; lastX = e.clientX; acc = 0; stop(); try{ sv.setPointerCapture(e.pointerId); }catch(err){} });
+    sv.addEventListener("pointermove", function(e){
+      if(!dragging) return;
+      acc += (e.clientX - lastX); lastX = e.clientX;
+      var step = 14;
+      while(acc >= step){ show(idx + 1); acc -= step; }
+      while(acc <= -step){ show(idx - 1); acc += step; }
+    });
+    ["pointerup","pointercancel"].forEach(function(ev){ sv.addEventListener(ev, function(){ dragging = false; }); });
+    sv._spinPlay = play;
+  });
+}
+
+// ---------- IndexedDB：存 GLB 文件 ----------
+var dbPromise = new Promise(function(resolve){
+  if(!("indexedDB" in window)){ resolve(null); return; }
+  var req = indexedDB.open("everkeep-v0", 1);
+  req.onupgradeneeded = function(){ req.result.createObjectStore("glb"); };
+  req.onsuccess = function(){ resolve(req.result); };
+  req.onerror = function(){ resolve(null); };
+});
+function glbPut(id, blob){
+  return dbPromise.then(function(db){ if(!db) return;
+    return new Promise(function(res){ var tx=db.transaction("glb","readwrite"); tx.objectStore("glb").put(blob,id); tx.oncomplete=res; tx.onerror=res; });
+  });
+}
+function glbGet(id){
+  return dbPromise.then(function(db){ if(!db) return null;
+    return new Promise(function(res){ var q=db.transaction("glb").objectStore("glb").get(id); q.onsuccess=function(){res(q.result||null);}; q.onerror=function(){res(null);}; });
+  });
+}
+function glbDel(id){
+  return dbPromise.then(function(db){ if(!db) return;
+    return new Promise(function(res){ var tx=db.transaction("glb","readwrite"); tx.objectStore("glb").delete(id); tx.oncomplete=res; tx.onerror=res; });
+  });
+}
+function warmGlbCache(){
+  var jobs = items.filter(function(it){return it.hasGlb && !glbUrls[it.id];}).map(function(it){
+    return glbGet(it.id).then(function(blob){ if(blob) glbUrls[it.id]=URL.createObjectURL(blob); });
+  });
+  return Promise.all(jobs);
+}
+
+// ---------- 通用 UI ----------
+var toastTimer=null;
+function toast(msg){
+  var t=document.getElementById("toast"); t.textContent=msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer=setTimeout(function(){t.classList.remove("show");},2400);
+}
+function go(page){
+  ["gallery","collections","add","settings"].forEach(function(p){
+    document.getElementById("page-"+p).classList.toggle("hidden", p!==page);
+  });
+  document.querySelectorAll("#mainNav button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-nav")===page);
+  });
+  if(page!=="add"){ editingId=null; }
+  window.scrollTo({top:0});
+  return false;
+}
+function coverHTML(it, cls){
+  if(it.photo) return '<img class="'+(cls||"")+'" src="'+it.photo+'" alt="">';
+  return '<div class="big">'+esc(it.emoji||"📦")+'</div>';
+}
+function viewerHTML(it, big){
+  var src = modelSrc(it);
+  if(src){
+    return '<model-viewer src="'+esc(src)+'" camera-controls touch-action="pan-y" '+
+      (big && autoRotate?'auto-rotate auto-rotate-delay="1200"':'')+
+      ' shadow-intensity="1" exposure="1.05" interaction-prompt="none" alt="'+esc(it.title)+'"></model-viewer>'+
+      '<div class="loading">展 品 入 柜 中 …</div>';
+  }
+  if(hasSpin(it)) return spinHTML(it);
+  return '<div class="fallback">'+coverHTML(it)+'</div>';
+}
+function wireViewer(container){
+  var mv = container.querySelector("model-viewer");
+  var ld = container.querySelector(".loading");
+  if(!mv){ return; }
+  mv.addEventListener("load", function(){
+    if(ld) ld.remove();
+    if(mv.classList.contains("lazy-mv")){
+      var fb = container.querySelector(".fallback"); if(fb) fb.remove();
+    }
+  });
+  mv.addEventListener("error", function(){
+    // 本地模型文件读不到时，自动切到远程备用源再试一次
+    var cur = mv.getAttribute("src")||"";
+    var itR = byId(container.getAttribute("data-item"));
+    if(itR && itR.modelLocal && itR.modelUrl && cur.indexOf(itR.modelLocal)===0 && !mv.dataset.retried){
+      mv.dataset.retried = "1";
+      mv.setAttribute("src", itR.modelUrl);
+      return;
+    }
+    if(ld) ld.remove();
+    var host = mv.parentElement;
+    mv.remove();
+    var it = byId(host.getAttribute("data-item"));
+    var f=document.createElement("div"); f.className="fallback";
+    f.innerHTML = (it? coverHTML(it) : "") + '<div style="text-align:center;color:var(--ink-dim);font-size:12px">3D 模型没加载出来，先这样展示它</div>';
+    host.appendChild(f);
+    toast("有个 3D 模型没加载出来，已用封面代替");
+  });
+}
+
+// ---------- 展馆 ----------
+function renderStats(){
+  document.getElementById("statTotal").textContent = items.length;
+  document.getElementById("statModel").textContent = items.filter(hasModel).length;
+  document.getElementById("statStory").textContent = items.filter(function(it){return it.story && it.story.trim();}).length;
+}
+function renderGallery(){
+  renderStats();
+  var empty = items.length===0;
+  document.getElementById("galleryEmpty").classList.toggle("hidden", !empty);
+  document.getElementById("layout-wall").classList.toggle("hidden", empty || layout!=="wall");
+  document.getElementById("layout-single").classList.toggle("hidden", empty || layout!=="single");
+  document.getElementById("layout-multi").classList.toggle("hidden", empty || layout!=="multi");
+  document.getElementById("layout-zone").classList.toggle("hidden", empty || layout!=="zone");
+  document.querySelectorAll("#layoutSwitch button").forEach(function(b){
+    b.classList.toggle("on", b.getAttribute("data-layout")===layout);
+  });
+  if(empty) return;
+  if(!byId(currentId)) currentId = items[0].id;
+  if(layout==="wall") renderWall();
+  if(layout==="single") renderSingle();
+  if(layout==="multi") renderMulti();
+  if(layout==="zone") renderZone();
+}
+function renderSingle(){
+  var it = byId(currentId); if(!it) return;
+  var stage = document.getElementById("stage");
+  stage.setAttribute("data-item", it.id);
+  stage.innerHTML = '<div class="pedestal"></div>' + viewerHTML(it, true) +
+    '<div class="stage-tools"><button id="rotBtn" class="'+(autoRotate?"on":"")+'" onclick="toggleAutoRotate()">'+(autoRotate?"⏸ 停旋转":"▶ 自动旋转")+'</button>'+
+    '<button onclick="fullscreenCabinet()">⛶ 全屏看</button></div>';
+  wireViewer(stage); wireSpin(stage);
+  var ssv = stage.querySelector(".spin-view"); if(ssv && ssv._spinPlay) ssv._spinPlay();
+  var acts = visitor ? "" :
+    '<div class="acts"><button class="btn ghost small" onclick="startEdit(\''+it.id+'\')">编辑</button></div>';
+  document.getElementById("plaque").innerHTML =
+    '<div><div class="t">'+esc(it.title)+'</div><div class="s">'+
+    esc(it.category||"未分类") + (it.date? " · 收藏于 "+esc(it.date):"") +
+    (it.story? "<br>"+esc(it.story.split("\n")[0]) : "") +'</div></div>'+
+    '<div class="acts"><button class="btn small" onclick="openDetail(\''+it.id+'\')">看它的故事</button></div>'+acts;
+  var th = document.getElementById("thumbs");
+  th.innerHTML = items.map(function(x){
+    return '<button class="thumb'+(x.id===currentId?" on":"")+'" onclick="selectItem(\''+x.id+'\')">'+
+      (x.photo? '<img src="'+x.photo+'" alt="">' : '<div class="ic">'+esc(x.emoji||"📦")+'</div>')+
+      '<div class="n">'+esc(x.title)+'</div></button>';
+  }).join("");
+}
+function selectItem(id){ currentId=id; renderSingle(); }
+function toggleAutoRotate(){ autoRotate=!autoRotate; renderSingle(); }
+function fullscreenCabinet(){
+  var cab = document.querySelector(".cabinet");
+  if(cab && cab.requestFullscreen){ cab.requestFullscreen().catch(function(){ toast("浏览器不让全屏，就这样看也行"); }); }
+  else toast("这个浏览器不支持全屏");
+}
+function cabCardHTML(it){
+  // 有模型的展品：柜子里直接放真实 3D，可拖动旋转；滚动到附近才加载，不卡手机
+  if(hasModel(it)){
+    var src = modelSrc(it);
+    var view = src
+      ? '<div class="view" data-item="'+it.id+'"><div class="fallback">'+coverHTML(it)+'</div>'+
+        '<model-viewer class="lazy-mv" data-src="'+esc(src)+'" camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1.05" interaction-prompt="none" alt="'+esc(it.title)+'"></model-viewer></div>'
+      : '<div class="view coverview">'+coverHTML(it)+'<span class="hint3d">模型准备中</span></div>';
+    return '<div class="minicab">'+view+
+      '<div class="meta"><div class="row"><div class="t">'+esc(it.title)+' <span style="color:var(--gold);font-size:11px">3D 可拖动</span></div>'+
+      '<button class="btn ghost small" onclick="openDetail(\''+it.id+'\')">看故事</button></div>'+
+      '<div class="s">'+esc(it.category||"")+(it.date?" · "+esc(it.date):"")+'</div></div></div>';
+  }
+  return '<div class="minicab" onclick="openDetail(\''+it.id+'\')"><div class="view coverview">'+coverHTML(it)+(hasSpin(it)?'<span class="hint3d">🔄 照片转台</span>':"")+'</div>'+
+    '<div class="meta"><div class="t">'+esc(it.title)+'</div>'+
+    '<div class="s">'+esc(it.category||"")+(it.date?" · "+esc(it.date):"")+'</div></div></div>';
+}
+function setupLazyViewers(root){
+  var mvs = root.querySelectorAll(".lazy-mv");
+  function load(mv){
+    if(mv.getAttribute("src")) return;
+    var host = mv.parentElement;
+    var ld = document.createElement("div"); ld.className="loading"; ld.textContent="展 品 入 柜 中 …";
+    ld.style.cssText="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--ink-dim);font-size:12px;letter-spacing:2px;background:rgba(15,14,12,.25);z-index:2";
+    host.appendChild(ld);
+    wireViewer(host);
+    mv.setAttribute("src", mv.getAttribute("data-src"));
+  }
+  if(!("IntersectionObserver" in window)){ mvs.forEach(load); return; }
+  var io = new IntersectionObserver(function(entries){
+    entries.forEach(function(en){ if(en.isIntersecting){ load(en.target); io.unobserve(en.target); } });
+  }, {rootMargin:"240px"});
+  mvs.forEach(function(mv){ io.observe(mv); });
+}
+function renderMulti(){
+  var g = document.getElementById("gridCabs");
+  g.innerHTML = items.map(cabCardHTML).join("");
+  setupLazyViewers(g);
+}
+// ---------- 博物馆陈列墙：所有展品以画框形式上墙，框下挂铭牌 ----------
+function wallCardHTML(it){
+  var plaque = '<div class="wall-plaque" onclick="openDetail(\''+it.id+'\')"><div class="t">'+esc(it.title)+'</div>'+
+    '<div class="s">'+esc(it.category||"未分类")+(it.date?" · "+esc(it.date):"")+'</div>'+
+    (it.story? '<div class="story">'+esc(it.story.split("\n")[0])+'</div>':"")+'</div>';
+  if(hasModel(it)){
+    var src = modelSrc(it);
+    var mat = src
+      ? '<div class="fr-mat" data-item="'+it.id+'"><div class="fallback">'+coverHTML(it)+'</div>'+
+        '<model-viewer class="lazy-mv" data-src="'+esc(src)+'" camera-controls touch-action="pan-y" shadow-intensity="1" exposure="1.05" interaction-prompt="none" alt="'+esc(it.title)+'"></model-viewer>'+
+        '<span class="hint3d">3D 可拖动</span></div>'
+      : '<div class="fr-mat">'+coverHTML(it)+'<span class="hint3d">模型准备中</span></div>';
+    return '<div class="frame"><div class="fr-view">'+mat+'</div>'+plaque+'</div>';
+  }
+  return '<div class="frame"><div class="fr-view"><div class="fr-mat" onclick="openDetail(\''+it.id+'\')">'+coverHTML(it)+
+    (hasSpin(it)?'<span class="hint3d">🔄 照片转台</span>':"")+'</div></div>'+plaque+'</div>';
+}
+function renderWall(){
+  var g = document.getElementById("wallGrid");
+  g.innerHTML = items.map(wallCardHTML).join("");
+  setupLazyViewers(g);
+}
+function renderZone(){
+  var zones = {};
+  items.forEach(function(it){ var c=it.category||"其他"; (zones[c]=zones[c]||[]).push(it); });
+  var z = document.getElementById("layout-zone");
+  z.innerHTML = Object.keys(zones).map(function(c){
+    return '<div class="zone"><h3>'+esc(c)+'<span>'+zones[c].length+' 件</span></h3><div class="grid-cabs">'+
+      zones[c].map(cabCardHTML).join("")+'</div></div>';
+  }).join("");
+  setupLazyViewers(z);
+}
+
+// ---------- 藏品列表 ----------
+function renderChips(){
+  var cats = ["全部"]; items.forEach(function(it){ var c=it.category||"其他"; if(cats.indexOf(c)<0) cats.push(c); });
+  if(cats.indexOf(filterCat)<0) filterCat="全部";
+  document.getElementById("catChips").innerHTML = cats.map(function(c){
+    return '<button class="chip'+(c===filterCat?" on":"")+'" onclick="setFilter(\''+esc(c)+'\')">'+esc(c)+'</button>';
+  }).join("");
+}
+function setFilter(c){ filterCat=c; renderCollections(); }
+function renderCollections(){
+  renderChips();
+  var q = (document.getElementById("searchInput").value||"").trim().toLowerCase();
+  var list = items.filter(function(it){
+    if(filterCat!=="全部" && (it.category||"其他")!==filterCat) return false;
+    if(!q) return true;
+    var hay = (it.title+" "+(it.tags||[]).join(" ")+" "+(it.story||"")).toLowerCase();
+    return hay.indexOf(q)>=0;
+  });
+  if(sortMode==="date") list = list.slice().sort(function(a,b){ return String(b.date||"").localeCompare(String(a.date||"")); });
+  if(sortMode==="name") list = list.slice().sort(function(a,b){ return String(a.title).localeCompare(String(b.title),"zh"); });
+  document.getElementById("collEmpty").classList.toggle("hidden", list.length>0);
+  document.getElementById("cards").innerHTML = list.map(function(it){
+    return '<div class="card" onclick="openDetail(\''+it.id+'\')"><div class="cover">'+coverHTML(it)+
+      (hasModel(it)?'<span class="badge3d">3D 可旋转</span>':(hasSpin(it)?'<span class="badge3d">🔄 照片转台</span>':""))+'</div><div class="body">'+
+      '<div class="t">'+esc(it.title)+'</div>'+
+      '<div class="s">'+esc(it.story||"还没有写下它的故事。")+'</div>'+
+      '<div class="tags">'+(it.tags||[]).map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div>'+
+      (visitor?"":'<div class="foot"><button class="btn ghost small" onclick="event.stopPropagation();startEdit(\''+it.id+'\')">编辑</button>'+
+      '<button class="btn danger small" onclick="event.stopPropagation();delItem(\''+it.id+'\')">删除</button></div>')+
+      '</div></div>';
+  }).join("");
+}
+
+// ---------- 详情 ----------
+function openDetail(id){
+  var it = byId(id); if(!it) return;
+  var v = document.getElementById("detailView");
+  v.setAttribute("data-item", it.id);
+  v.innerHTML = viewerHTML(it,true);
+  wireViewer(v); wireSpin(v);
+  var dsv = v.querySelector(".spin-view"); if(dsv && dsv._spinPlay) dsv._spinPlay();
+  document.getElementById("detailInfo").innerHTML =
+    '<h3>'+esc(it.title)+'</h3>'+
+    '<div class="meta-line">'+esc(it.category||"未分类")+
+    (it.date? " · 收藏日期："+esc(it.date):"")+(it.source? " · 来源："+esc(it.source):"")+
+    (hasModel(it)? " · 已有 3D 模型，可拖动旋转":(hasSpin(it)? " · 照片转台：拖动就能转着看":" · 暂无 3D 模型，先以照片展出"))+'</div>'+
+    ((it.tags&&it.tags.length)? '<div class="tags">'+it.tags.map(function(t){return '<span class="tag">'+esc(t)+'</span>';}).join("")+'</div>':"")+
+    (it.story? '<div class="story">'+esc(it.story)+'</div>' : '<div class="story">还没有写下它的故事。一件东西成为「收藏」，往往就是从一段故事开始的。</div>')+
+    ((hasModel(it)&&hasSpin(it))? '<div class="spin-block">'+spinHTML(it)+'</div>':"")+
+    ((it.photos&&it.photos.length)? '<div class="more-photos">'+it.photos.map(function(p){return '<img src="'+p+'" alt="">';}).join("")+'</div>':"")+
+    '<div class="acts"><button class="btn ghost" onclick="closeDetail()">关闭</button>'+
+    (visitor?"":'<button class="btn" onclick="closeDetail();startEdit(\''+it.id+'\')">编辑这件展品</button>')+'</div>';
+  wireSpin(document.getElementById("detailInfo"));
+  document.getElementById("detailMask").classList.remove("hidden");
+  document.body.style.overflow="hidden";
+}
+function closeDetail(){
+  document.getElementById("detailMask").classList.add("hidden");
+  document.getElementById("detailView").innerHTML="";
+  document.body.style.overflow="";
+}
+document.getElementById("detailMask").addEventListener("click", function(e){ if(e.target===this) closeDetail(); });
+
+// ---------- 添加 / 编辑 ----------
+function startEdit(id){
+  var it = byId(id); if(!it) return;
+  editingId = id;
+  document.getElementById("formTitle").textContent = "编辑展品";
+  document.getElementById("fTitle").value = it.title||"";
+  document.getElementById("fCategory").value = it.category||"其他";
+  document.getElementById("fDate").value = it.date||"";
+  document.getElementById("fSource").value = it.source||"";
+  document.getElementById("fEmoji").value = it.emoji||"";
+  document.getElementById("fStory").value = it.story||"";
+  document.getElementById("fTags").value = (it.tags||[]).join(", ");
+  document.getElementById("fModelUrl").value = it.modelUrl||"";
+  pendingPhoto = it.photo||null; pendingPhotoDirty=false; pendingGlb=null;
+  pendingMore = (it.photos||[]).slice();
+  pendingSpin = (it.spin||[]).slice();
+  showPhotoPreview(); showGlbName(it.hasGlb? "已存有本机 GLB 模型，可重新上传替换":""); showGlbCheck(""); renderMorePreview(); renderSpinPreview();
+  go("add");
+}
+function resetForm(){
+  editingId=null;
+  document.getElementById("itemForm").reset();
+  document.getElementById("formTitle").textContent="添加展品";
+  pendingPhoto=null; pendingPhotoDirty=false; pendingGlb=null; pendingMore=[]; pendingSpin=[];
+  showPhotoPreview(); showGlbName(""); showGlbCheck(""); renderMorePreview(); renderSpinPreview();
+}
+function renderMorePreview(){
+  var box = document.getElementById("morePreview");
+  box.innerHTML = pendingMore.map(function(p,i){
+    return '<div class="mp-item"><img src="'+p+'" alt=""><button type="button" onclick="removeMore('+i+')">×</button></div>';
+  }).join("");
+}
+function removeMore(i){ pendingMore.splice(i,1); renderMorePreview(); }
+function renderSpinPreview(){
+  var box = document.getElementById("spinPreview");
+  box.innerHTML = pendingSpin.map(function(p,i){
+    return '<div class="mp-item"><img src="'+p+'" alt=""><button type="button" onclick="removeSpin('+i+')">×</button></div>';
+  }).join("") + (pendingSpin.length? '<div style="width:100%;font-size:12px;color:var(--ink-faint);margin-top:4px">已选 '+pendingSpin.length+' 张'+(pendingSpin.length<4?'，还差 '+(4-pendingSpin.length)+' 张才转得起来':'，顺序就是旋转顺序，点 × 可删掉某张')+'</div>' : "");
+}
+function removeSpin(i){ pendingSpin.splice(i,1); renderSpinPreview(); }
+function compressImageFile(f, cb, maxSize, quality){
+  var img = new Image();
+  img.onload = function(){
+    var max=maxSize||900, r=Math.min(1, max/Math.max(img.width,img.height));
+    var cv=document.createElement("canvas"); cv.width=Math.round(img.width*r); cv.height=Math.round(img.height*r);
+    cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+    URL.revokeObjectURL(img.src); cb(cv.toDataURL("image/jpeg", quality||0.82));
+  };
+  img.onerror = function(){ toast("有张照片没读出来，换一张试试"); };
+  img.src = URL.createObjectURL(f);
+}
+function showPhotoPreview(){
+  var up = document.getElementById("photoUp");
+  if(pendingPhoto){ up.innerHTML = '<img src="'+pendingPhoto+'" alt=""><br>点击可换一张照片'; }
+  else{ up.innerHTML = '📷 点击上传它的照片<br><span style="font-size:12px;color:var(--ink-faint)">照片会压缩后只存在这台设备的浏览器里</span>'; }
+}
+function showGlbName(name){
+  document.getElementById("glbUp").textContent = name? ("🧊 "+name) : "🧊 点击上传 GLB 模型文件（可选）";
+}
+document.getElementById("photoUp").addEventListener("click", function(){ document.getElementById("fPhoto").click(); });
+document.getElementById("glbUp").addEventListener("click", function(){ document.getElementById("fGlb").click(); });
+document.getElementById("fPhoto").addEventListener("change", function(){
+  var f = this.files[0]; if(!f) return;
+  compressImageFile(f, function(url){ pendingPhoto=url; pendingPhotoDirty=true; showPhotoPreview(); toast("照片已选好"); });
+});
+document.getElementById("moreUp").addEventListener("click", function(){ document.getElementById("fMore").click(); });
+document.getElementById("fMore").addEventListener("change", function(){
+  var files = Array.prototype.slice.call(this.files||[]);
+  this.value = "";
+  files.forEach(function(f){
+    if(pendingMore.length>=4){ toast("相关照片最多 4 张"); return; }
+    compressImageFile(f, function(url){ if(pendingMore.length<4){ pendingMore.push(url); renderMorePreview(); } });
+  });
+});
+document.getElementById("spinUp").addEventListener("click", function(){ document.getElementById("fSpin").click(); });
+document.getElementById("fSpin").addEventListener("change", function(){
+  var files = Array.prototype.slice.call(this.files||[]);
+  this.value = "";
+  if(!files.length) return;
+  // 转台的顺序就是旋转顺序，必须一张张按顺序处理，不能乱
+  var i = 0;
+  (function next(){
+    if(i>=files.length){ renderSpinPreview(); toast("转台照片已选 "+pendingSpin.length+" 张"); return; }
+    if(pendingSpin.length>=16){ toast("转台最多 16 张，够转一圈了"); renderSpinPreview(); return; }
+    compressImageFile(files[i], function(url){ pendingSpin.push(url); i++; renderSpinPreview(); next(); }, 800, 0.78);
+  })();
+});
+function showGlbCheck(html){
+  var box = document.getElementById("glbCheck");
+  if(!box) return;
+  box.innerHTML = html || "";
+  box.style.display = html ? "block" : "none";
+}
+// ---- GLB 上传体检：只读文件开头的结构信息，不加载模型，当场判断能不能打开 ----
+function checkGlb(f, cb){
+  var r1 = new FileReader();
+  r1.onload = function(){
+    try{
+      var dv = new DataView(r1.result);
+      if(dv.getUint32(0, true) !== 0x46546C67){ cb(null); return; }        // "glTF" 魔数不对
+      var jsonLen = dv.getUint32(12, true);
+      if(dv.getUint32(16, true) !== 0x4E4F534A){ cb(null); return; }       // 第二块不是 JSON
+      var r2 = new FileReader();
+      r2.onload = function(){
+        try{ cb(JSON.parse(new TextDecoder().decode(new Uint8Array(r2.result)))); }
+        catch(e){ cb(null); }
+      };
+      r2.onerror = function(){ cb(null); };
+      r2.readAsArrayBuffer(f.slice(20, 20 + jsonLen));
+    }catch(e){ cb(null); }
+  };
+  r1.onerror = function(){ cb(null); };
+  r1.readAsArrayBuffer(f.slice(0, 20));
+}
+function glbReport(f, g){
+  var mb = f.size / 1048576;
+  var verts = 0;
+  (g.meshes || []).forEach(function(m){
+    (m.primitives || []).forEach(function(p){
+      if(p.attributes && typeof p.attributes.POSITION === "number"){
+        var acc = (g.accessors || [])[p.attributes.POSITION];
+        if(acc) verts += acc.count || 0;
+      }
+    });
+  });
+  var req = g.extensionsRequired || [];
+  var tags = [];
+  if(req.indexOf("KHR_draco_mesh_compression") >= 0) tags.push("Draco 压缩");
+  if(req.indexOf("EXT_meshopt_compression") >= 0) tags.push("Meshopt 压缩");
+  if(req.indexOf("KHR_texture_basisu") >= 0) tags.push("KTX2 贴图");
+  if(req.indexOf("EXT_texture_webp") >= 0) tags.push("WebP 贴图");
+  var known = ["KHR_draco_mesh_compression","EXT_meshopt_compression","KHR_texture_basisu","EXT_texture_webp","KHR_mesh_quantization"];
+  var unknown = req.filter(function(x){ return known.indexOf(x) < 0 && x.indexOf("KHR_materials_") !== 0; });
+  var h = "🧪 <b style=\"color:var(--ink)\">体检结果</b>：文件 " + mb.toFixed(1) + " MB" +
+    (verts ? " · 约 " + (verts >= 10000 ? (verts / 10000).toFixed(1) + " 万" : verts) + " 个顶点" : "") +
+    " · " + ((g.images || []).length) + " 张贴图<br>";
+  h += tags.length
+    ? "带 " + tags.join("、") + " —— 展馆已内置对应解码器，<b style=\"color:var(--ink)\">能打开</b> ✅"
+    : "没有特殊压缩，<b style=\"color:var(--ink)\">能直接打开</b> ✅";
+  if(unknown.length) h += "<br>⚠️ 还带了展柜没见过的扩展（" + esc(unknown.join("、")) + "），能不能打开要存进去试了才知道";
+  if(mb > 30) h += "<br>⚠️ 文件偏大：手机上打开它会慢一些、也更占地方，能接受再点保存";
+  if(verts > 800000) h += "<br>⚠️ 面数很高：手机上转动它可能有点卡";
+  return h;
+}
+document.getElementById("fGlb").addEventListener("change", function(){
+  var f = this.files[0]; if(!f) return;
+  if(f.size > 80*1024*1024){ toast("这个 GLB 超过 80MB 了，手机浏览器真扛不住，先压缩一下再来"); this.value = ""; return; }
+  pendingGlb = f; showGlbName("已选择："+f.name+"（体检中…）"); showGlbCheck("");
+  checkGlb(f, function(g){
+    if(!g){
+      pendingGlb = null; showGlbName("");
+      showGlbCheck("⚠️ <b style=\"color:var(--ink)\">这个文件读不出 GLB 结构</b>，可能不完整、或者根本不是 GLB 文件，这次没选上，换个文件试试。");
+      toast("这个 GLB 好像不完整，没选上");
+      return;
+    }
+    showGlbName("已选择："+f.name);
+    showGlbCheck(glbReport(f, g));
+  });
+});
+document.getElementById("itemForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  var title = document.getElementById("fTitle").value.trim();
+  if(!title){ toast("先给它起个名字吧"); return; }
+  var spinSave = pendingSpin.slice();
+  if(spinSave.length>0 && spinSave.length<4){ toast("转台至少要 4 张照片才转得起来，这次先没存转台，补拍后编辑添加就行"); spinSave = []; }
+  var data = {
+    title: title,
+    category: document.getElementById("fCategory").value,
+    date: document.getElementById("fDate").value,
+    source: document.getElementById("fSource").value.trim(),
+    emoji: document.getElementById("fEmoji").value.trim() || "📦",
+    story: document.getElementById("fStory").value.trim(),
+    tags: document.getElementById("fTags").value.split(/[,，]/).map(function(s){return s.trim();}).filter(Boolean),
+    modelUrl: document.getElementById("fModelUrl").value.trim(),
+    photos: pendingMore.slice(),
+    spin: spinSave
+  };
+  var done = function(){ saveItems(); renderGallery(); renderCollections(); resetForm(); go("gallery"); toast("已收进展馆 ✨"); };
+  if(editingId){
+    var it = byId(editingId); if(!it) return;
+    for(var k in data) it[k]=data[k];
+    if(pendingPhotoDirty) it.photo = pendingPhoto;
+    if(!it.photo && it.spin && it.spin.length>=4) it.photo = it.spin[0];
+    if(pendingGlb){ it.hasGlb=true; var id1=it.id;
+      glbPut(id1, pendingGlb).then(function(){ return warmGlbCache(); }).then(done);
+    } else done();
+  }else{
+    var nid = "it-"+Date.now().toString(36);
+    var nit = { id:nid, photo: pendingPhotoDirty? pendingPhoto : null, hasGlb: !!pendingGlb };
+    for(var k2 in data) nit[k2]=data[k2];
+    if(!nit.photo && nit.spin && nit.spin.length>=4) nit.photo = nit.spin[0];
+    items.unshift(nit); currentId = nid;
+    if(pendingGlb){ glbPut(nid, pendingGlb).then(function(){ return warmGlbCache(); }).then(done); }
+    else done();
+  }
+});
+function delItem(id){
+  var it = byId(id); if(!it) return;
+  if(!confirm("把「"+it.title+"」从展馆里撤下吗？删了就找不回来了。")) return;
+  items = items.filter(function(x){return x.id!==id;});
+  if(it.hasGlb) glbDel(id);
+  if(currentId===id) currentId = items.length? items[0].id : null;
+  saveItems(); renderGallery(); renderCollections(); toast("已撤下");
+}
+function resetDemo(){
+  if(!confirm("恢复成最初的 3 件示例展品吗？你自己添加的会全部清掉。")) return;
+  items.forEach(function(it){ if(it.hasGlb) glbDel(it.id); });
+  localStorage.removeItem(LS_KEY);
+  items = JSON.parse(JSON.stringify(SEEDS)); currentId = items[0].id;
+  saveItems(); renderGallery(); renderCollections(); go("gallery"); toast("已恢复示例数据");
+}
+
+// ---------- 展馆设置提交 ----------
+document.querySelectorAll("#themeCards .theme-card").forEach(function(c){
+  c.addEventListener("click", function(){ settingsTheme=c.getAttribute("data-theme"); markThemeCards(); });
+});
+document.getElementById("settingsForm").addEventListener("submit", function(e){
+  e.preventDefault();
+  settings.title = document.getElementById("sTitle").value.trim() || "我的展馆";
+  settings.desc = document.getElementById("sDesc").value.trim();
+  settings.theme = settingsTheme;
+  saveSettings(); applySettings(); go("gallery"); toast("展馆设置已保存");
+});
+
+// ---------- 备份导出 / 导入 ----------
+function downloadFile(name, content, type){
+  var blob = content instanceof Blob? content : new Blob([content], {type:type||"text/plain;charset=utf-8"});
+  var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+}
+function exportBackup(){
+  var hasLocalGlb = items.some(function(it){ return it.hasGlb && !it.modelUrl; });
+  var data = { app:"everkeep", version:1, exportedAt:new Date().toISOString(), settings:settings, items:items };
+  downloadFile("everkeep-backup.json", JSON.stringify(data,null,2), "application/json");
+  toast(hasLocalGlb? "备份已导出（注意：本机上传的 GLB 文件不在备份里）" : "备份已导出，换设备时用「导入备份」恢复");
+}
+document.getElementById("importFile").addEventListener("change", function(){
+  var f = this.files[0]; this.value=""; if(!f) return;
+  var rd = new FileReader();
+  rd.onload = function(){
+    try{
+      var data = JSON.parse(rd.result);
+      if(!data || !Array.isArray(data.items)) throw new Error("bad");
+      if(!confirm("导入会覆盖现在的 "+items.length+" 件展品，确定吗？")) return;
+      items = data.items.map(normalizeItem);
+      if(data.settings){ settings = data.settings; saveSettings(); }
+      currentId = items.length? items[0].id : null;
+      saveItems(); applySettings();
+      warmGlbCache().then(function(){ renderGallery(); renderCollections(); });
+      renderGallery(); renderCollections(); go("gallery"); toast("备份已导入");
+    }catch(e){ toast("这个文件不是有效的 EverKeep 备份"); }
+  };
+  rd.readAsText(f);
+});
+
+// ---------- 导出分享页（只读，单文件） ----------
+function exportSharePage(){
+  var shareItems = items.map(function(it){
+    return { title:it.title, category:it.category, date:it.date, source:it.source, story:it.story,
+      tags:it.tags, emoji:it.emoji, photo:it.photo, photos:it.photos, modelUrl:it.modelUrl||"",
+      spin:(it.spin||[]).filter(function(f){ return typeof f==="string" && f.indexOf("data:")===0; }) };
+  });
+  var dataJson = JSON.stringify({title:settings.title||"我的展馆", desc:settings.desc||"", items:shareItems}).replace(/<\/script>/gi, "<\\/script>");
+  var h = "";
+  h += '<!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">';
+  h += '<title>' + esc(settings.title||"EverKeep 展馆") + ' · EverKeep</title><style>';
+  h += 'body{background:#0f0e0c;color:#f4ecdc;font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;margin:0;padding:28px 18px 60px}';
+  h += 'h1{font-family:Georgia,"Songti SC",serif;font-weight:500;text-align:center;font-size:30px;margin:10px 0 6px}';
+  h += '.desc{text-align:center;color:#b8ae9c;margin-bottom:28px;line-height:1.8}';
+  h += '.grid{max-width:1000px;margin:0 auto;display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:16px}';
+  h += '.card{background:#1d1a15;border:1px solid rgba(216,181,107,.25);border-radius:16px;overflow:hidden;cursor:pointer}';
+  h += '.cover{height:180px;display:flex;align-items:center;justify-content:center;background:#26221b;font-size:64px}';
+  h += '.cover img{width:100%;height:100%;object-fit:cover}.cover model-viewer{width:100%;height:100%}';
+  h += '.meta{padding:12px 14px}.meta .t{font-size:15px}.meta .s{color:#8a8172;font-size:12px;margin-top:3px}';
+  h += '.mask{position:fixed;inset:0;background:rgba(0,0,0,.8);display:none;align-items:center;justify-content:center;padding:16px;z-index:9}';
+  h += '.sheet{background:#171410;border:1px solid rgba(216,181,107,.3);border-radius:20px;max-width:760px;width:100%;max-height:92vh;overflow:auto}';
+  h += '.view{height:380px}.view img.ph{width:100%;height:100%;object-fit:contain}';
+  h += 'model-viewer{width:100%;height:100%}';
+  h += '.info{padding:18px 20px 24px;line-height:1.85}.story{background:rgba(216,181,107,.06);border-radius:12px;padding:12px 14px;white-space:pre-wrap;margin-top:10px}';
+  h += '.mp{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}.mp img{width:96px;height:96px;object-fit:cover;border-radius:10px}';
+  h += '.spin{position:relative;width:100%;height:100%;touch-action:pan-y;cursor:grab}.spin img{width:100%;height:100%;object-fit:contain;display:block}.spin .sb{position:absolute;left:10px;top:10px;background:rgba(10,9,8,.72);border:1px solid rgba(216,181,107,.4);color:#d8b56b;font-size:11px;padding:4px 10px;border-radius:999px}';
+  h += '.foot{text-align:center;color:#8a8172;font-size:12px;margin-top:34px}</style></head><body>';
+  h += '<h1 id="gt"></h1><div class="desc" id="gd"></div><div class="grid" id="grid"></div>';
+  h += '<div class="foot">由 EverKeep 导出 · 这是一个只读分享页</div>';
+  h += '<div class="mask" id="mask"><div class="sheet"><div class="view" id="dv"></div><div class="info" id="di"></div></div></div>';
+  h += '<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@3.5.0/dist/model-viewer.min.js"><\/script>';
+  h += '<script>var D=' + dataJson + ';';
+  h += 'function e(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;","\\"":"&quot;"}[c];})}';
+  h += 'document.getElementById("gt").textContent=D.title;document.getElementById("gd").textContent=D.desc||"把珍贵的收藏与记忆，变成属于自己的数字展馆。";';
+  h += 'var g=document.getElementById("grid");g.innerHTML=D.items.map(function(it,i){var hasS=it.spin&&it.spin.length>=4;var cover=it.modelUrl? "<model-viewer src=\\""+it.modelUrl+"\\" camera-controls interaction-prompt=\\"none\\" shadow-intensity=\\"1\\"></model-viewer>" : (hasS?"<img src=\\""+it.spin[0]+"\\">":(it.photo?"<img src=\\""+it.photo+"\\">":e(it.emoji||"📦")));return "<div class=\\"card\\"><div class=\\"cover\\">"+cover+"</div><div class=\\"meta\\" onclick=\\"openD("+i+")\\"><div class=\\"t\\">"+e(it.title)+(it.modelUrl?" <span style=\\"color:#d8b56b;font-size:11px\\">3D 可拖动 · 点这里看故事</span>":(hasS?" <span style=\\"color:#d8b56b;font-size:11px\\">🔄 照片转台 · 点这里看</span>":""))+"</div><div class=\\"s\\">"+e(it.category||"")+(it.date?" · "+e(it.date):"")+"</div></div></div>";}).join("");';
+  h += 'function wireSpinShare(el,frames){var img=el.querySelector("img"),idx=0,n=frames.length,drag=false,lx=0,acc=0;frames.forEach(function(f){var i2=new Image();i2.src=f;});function show(i){idx=((i%n)+n)%n;img.src=frames[idx];}el.addEventListener("pointerdown",function(ev){drag=true;lx=ev.clientX;acc=0;try{el.setPointerCapture(ev.pointerId);}catch(e){}});el.addEventListener("pointermove",function(ev){if(!drag)return;acc+=ev.clientX-lx;lx=ev.clientX;while(acc>=14){show(idx+1);acc-=14;}while(acc<=-14){show(idx-1);acc+=14;}});el.addEventListener("pointerup",function(){drag=false;});el.addEventListener("pointercancel",function(){drag=false;});}';
+  h += 'function openD(i){var it=D.items[i];var v=document.getElementById("dv");var hasS=it.spin&&it.spin.length>=4;';
+  h += 'v.innerHTML=it.modelUrl? "<model-viewer src=\\""+it.modelUrl+"\\" camera-controls auto-rotate shadow-intensity=\\"1\\" style=\\"width:100%;height:100%\\"></model-viewer>" : (hasS? "<div class=\\"spin\\" id=\\"dspin\\"><img src=\\""+it.spin[0]+"\\"><span class=\\"sb\\">🔄 照片转台 · 拖动旋转</span></div>" : (it.photo? "<img class=\\"ph\\" src=\\""+it.photo+"\\">" : "<div style=\\"display:flex;height:100%;align-items:center;justify-content:center;font-size:96px\\">"+e(it.emoji||"📦")+"</div>"));var ds=document.getElementById("dspin");if(ds)wireSpinShare(ds,it.spin);';
+  h += 'document.getElementById("di").innerHTML="<h3 style=\\"margin:0;font-family:Georgia,serif;font-weight:500;font-size:22px\\">"+e(it.title)+"</h3><div style=\\"color:#8a8172;font-size:13px\\">"+e(it.category||"")+(it.date?" · 收藏于 "+e(it.date):"")+(it.source?" · 来源："+e(it.source):"")+"</div>"+(it.story?"<div class=\\"story\\">"+e(it.story)+"</div>":"")+((it.photos&&it.photos.length)?"<div class=\\"mp\\">"+it.photos.map(function(p){return "<img src=\\""+p+"\\">";}).join("")+"</div>":"")+"<div style=\\"margin-top:14px\\"><button onclick=\\"closeD()\\" style=\\"background:transparent;border:1px solid rgba(216,181,107,.4);color:#f4ecdc;border-radius:999px;padding:8px 18px;cursor:pointer\\">关闭</button></div>";';
+  h += 'document.getElementById("mask").style.display="flex";}';
+  h += 'function closeD(){document.getElementById("mask").style.display="none";document.getElementById("dv").innerHTML="";}';
+  h += 'document.getElementById("mask").addEventListener("click",function(ev){if(ev.target===this)closeD();});';
+  h += '<\/script></body></html>';
+  downloadFile("everkeep-展馆分享页.html", h, "text/html;charset=utf-8");
+  toast("分享页已生成：把这个 HTML 文件发给朋友，或拖到 Netlify，对方就能逛你的展馆（只读）");
+}
+
+// ---------- 访客预览 ----------
+function toggleVisitor(){
+  visitor = !visitor;
+  document.getElementById("visitorBanner").classList.toggle("hidden", !visitor);
+  document.getElementById("visitorBtn").textContent = visitor? "退出访客预览" : "访客预览";
+  document.querySelector('[data-nav="add"]').style.display = visitor? "none":"";
+  document.querySelectorAll(".owner-only").forEach(function(el){ el.style.display = visitor? "none":""; });
+  renderGallery(); renderCollections(); go("gallery");
+  if(visitor) toast("现在是访客看到的样子");
+}
+
+// ---------- 事件绑定 ----------
+document.querySelectorAll("#layoutSwitch button").forEach(function(b){
+  b.addEventListener("click", function(){ layout=b.getAttribute("data-layout"); renderGallery(); });
+});
+document.getElementById("searchInput").addEventListener("input", renderCollections);
+document.getElementById("sortSelect").addEventListener("change", function(){ sortMode=this.value; renderCollections(); });
+document.querySelector('[data-nav="add"]').addEventListener("click", function(){ if(!editingId) resetForm(); });
+
+// 3D 组件实在加载不到时，给用户一句明确的话，别让他对着空柜子猜
+setTimeout(function(){
+  if(!window.customElements || !customElements.get("model-viewer")){
+    toast("3D 组件没加载出来：多半是网络问题，或直接打开单个文件被浏览器拦了——把整个文件夹拖到 Netlify 打开最稳");
+  }
+}, 8000);
+
+// ---------- 启动 ----------
+// 老版本数据补入 V0.2 新增示例（仅当用户还留着示例展品时）
+try{
+  if(!localStorage.getItem("everkeep_v0_data_v2")){
+    var hasSeed = items.some(function(it){ return it.id.indexOf("seed-")===0; });
+    if(hasSeed){
+      NEW_SEED_IDS.forEach(function(id){
+        if(!byId(id)){
+          SEEDS.forEach(function(s){ if(s.id===id) items.push(normalizeItem(JSON.parse(JSON.stringify(s)))); });
+        }
+      });
+    }
+    localStorage.setItem("everkeep_v0_data_v2","1");
+  }
+}catch(e){}
+// V0.3：补入照片转台演示展品（同样仅当用户还留着示例展品时）
+try{
+  if(!localStorage.getItem("everkeep_v0_data_v3")){
+    var hasSeed3 = items.some(function(it){ return it.id.indexOf("seed-")===0; });
+    if(hasSeed3 && !byId("seed-spin-duck")){
+      SEEDS.forEach(function(s){ if(s.id==="seed-spin-duck") items.push(normalizeItem(JSON.parse(JSON.stringify(s)))); });
+    }
+    localStorage.setItem("everkeep_v0_data_v3","1");
+  }
+}catch(e){}
+saveItems();
+applySettings();
+// 等 3D 组件与本地解码器配置就绪后再渲染：播放器内部加载器只认第一次配置，
+// 若示例展品抢先加载，解码器地址会锁死成默认的 Google 地址，本地配置就白设了。
+window.__ekBooted = false;
+window.__ekBoot = function(){
+  if(window.__ekBooted) return; window.__ekBooted = true;
+  warmGlbCache().then(function(){ renderGallery(); renderCollections(); });
+  renderGallery(); renderCollections();
+};
+setTimeout(function(){ window.__ekBoot(); }, 3500);
+</script>
+</body>
+</html>
