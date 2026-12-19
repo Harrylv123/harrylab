@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200">
+<defs>
+<path id="top" d="M28 100a72 72 0 1 1 144 0"/>
+<path id="base" d="M15 100a85 85 0 0 0 170 0"/>
+</defs>
+<circle cx="100" cy="100" r="98" fill="white" stroke="#0750a7" stroke-width="4"/>
+<circle cx="100" cy="100" r="92" fill="none" stroke="#0750a7" stroke-width="2"/>
+<circle cx="100" cy="100" r="65" fill="none" stroke="#0750a7" stroke-width="3.5"/>
+<g fill="#084a9d" text-anchor="middle">
+<text font-size="19" font-weight="900" font-family="KaiTi,STKaiti,Noto Serif CJK SC,serif" letter-spacing="15"><textPath href="#top" startOffset="51%">海亮教育</textPath></text>
+<text font-size="15.5" font-weight="bold" font-family="Georgia,serif" letter-spacing="1.65"><textPath href="#base" startOffset="50%">HAILIANG EDUCATION</textPath></text>
+<circle cx="21" cy="99" r="3.1"/><circle cx="179" cy="99" r="3.1"/>
+<path d="M47 58q44-17 85-10l14 28Q98 64 61 93z" fill="#0c52a5"/>
+<path d="M55 64q38-14 72-11l5 10Q97 61 63 81z" fill="white"/>
+<path d="M89 79q19-10 46-7l16 26q-22-10-45 1z" fill="#ed3d26"/>
+<path d="M64 96l19-13 16 19-16 13zM86 119l15-12 15 23-17 11zM107 104q19-9 44-1l-14 17q-16-1-19 2z"/>
+<g stroke="white" stroke-width="3" fill="none"><path d="M46 107q21-5 42 11t42 10q21-8 31 0M45 116q17-6 39 10t46 10q19-7 25-2M49 126q14-5 33 8t44 11"/></g>
+<path d="M41 108q18-10 44 9t46 8q16-6 26 0l-4 6q-10-5-24 1-22 9-46-8-27-18-40-10zM44 119q14-10 37 7 26 19 49 11 9-5 21-2l-6 6q-9 0-17 3-25 7-49-11-22-15-32-9zM51 130q12-6 27 7 29 19 55 10-25 22-67-2z"/>
+<circle cx="62" cy="97" r="9" fill="white"/><circle cx="62" cy="97" r="6"/>
+</g></svg>

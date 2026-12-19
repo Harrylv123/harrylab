@@ -1,0 +1,13 @@
+本应用使用 BAAI/bge-small-zh-v1.5 中文语义模型的 ONNX 量化版本，该模型采用 MIT 许可。
+https://huggingface.co/BAAI/bge-small-zh-v1.5
+https://huggingface.co/Xenova/bge-small-zh-v1.5
+ONNX Runtime Web 1.22.0 见 ONNX-LICENSE.txt
+Lucide 图标见 LUCIDE.txt
+海亮教育校徽根据校服照片重绘，标志权益归原权利人所有。
+
+语音识别采用 Vosk small-cn-0.22 和 vosk-browser 0.0.8，许可证见 Apache-2.0.txt。
+https://alphacephei.com/vosk/models
+https://github.com/ccoreilly/vosk-browser  (Ciaran O'Reilly)
+修改了模型加载逻辑以在内存中处理文件，关闭了音频调试日志。
+
+Wllama 2.3.7 见 WLLAMA-LICENSE.txt。可选本地模型 Qwen2.5-0.5B-Instruct-GGUF（Apache 2.0）由 Hugging Face 提供。

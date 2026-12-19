@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f9ff">
+<meta name="referrer" content="no-referrer">
+<title>小海 · 校园反诈助手</title>
+<link rel="icon" type="image/svg+xml" href="emblem.svg">
+<link rel="stylesheet" href="page.css">
+</head>
+<body>
+<header><div class="top">
+<div class="brand"><button id="crest" title="放大查看海亮教育校徽"><img src="emblem.svg" alt="放大查看海亮教育校徽"></button><button data-page="home">校园反诈助手</button></div>
+<nav aria-label="主要功能">
+<button data-page="ask"><i data-i="message-circle-more"></i>智能问答</button>
+<button data-page="learn"><i data-i="book-open"></i>反诈课堂</button>
+<button data-page="quiz"><i data-i="clipboard-check"></i>安全自测</button>
+</nav>
+<button class="help"><i data-i="phone-call"></i>紧急求助</button>
+</div></header>
+<main>
+<section id="ask">
+ <div id="hero">
+ <img class="trail" src="flight.svg" alt="">
+ <div class="hello"><h1>你好，我是<span>小海</span>！<svg viewBox="0 0 42 40" aria-hidden="true"><path d="m5 17 5-13m6 20 14-13m-7 22 14-3" fill="none" stroke="#ffb133" stroke-width="5" stroke-linecap="round"/></svg></h1>
+ <p>遇到可疑消息？<span class="split">先问问我，再做决定。</span></p></div>
+ <div class="student"><img src="boy.svg" alt="小海穿着深蓝色连帽校服，左臂有海亮教育校徽，正挥手打招呼"></div>
+ <span class="star s1"></span><span class="star s2"></span><span class="star s3"></span>
+ </div>
+ <section id="dialogue" hidden>
+ <div class="chatline"><button id="back"><i data-i="arrow-left"></i>返回首页</button><button id="new"><i data-i="plus"></i>新对话</button></div>
+ <div id="messages" role="log" aria-label="对话记录" aria-live="polite"></div>
+ </section>
+ <form id="composer" autocomplete="off">
+ <textarea id="question" maxlength="500" rows="3" aria-label="向小海提问" placeholder="问小海一个问题，或说说你遇到的情况…"></textarea>
+ <div class="controls"><small><i data-i="lock-keyhole"></i>请隐去姓名、密码和验证码</small><span id="count">0 / 500</span><button type="button" id="dial" aria-haspopup="dialog"><i data-i="phone-call"></i>和小海通话</button><button type="submit" class="blue"><i data-i="send"></i>发送</button></div>
+ </form>
+ <button id="enableAI">开启本机开放问答（首次下载约 491 MB）</button>
+ <section id="suggest">
+ <div class="row"><h2><i data-i="messages-square"></i>大家都在问</h2><button id="refresh"><i data-i="refresh-cw"></i>换一批</button></div>
+ <div class="grid" id="choices"></div>
+ </section>
+</section>
+<section id="learn" class="inner" hidden>
+ <h1>反诈课堂</h1><p>从身边的常见场景出发，学会识别诈骗信号。</p>
+ <label class="search"><i data-i="search"></i><input id="search" type="search" autocomplete="off" aria-label="搜索反诈课堂" placeholder="搜索案例，例如「游戏」「班级群」「兼职」"></label>
+ <div id="lessons" class="grid"></div>
+ <div id="empty" hidden>没有匹配的案例，试试换个关键词。<button data-page="ask">去问小海 <i data-i="arrow-right"></i></button></div>
+</section>
+<section id="quiz" class="inner" hidden><h1>安全自测</h1><p>5 道情景题，看看你能识破哪些骗局。</p><div id="paper"></div></section>
+</main>
+<footer><button id="about"><i data-i="shield-check"></i>仅供反诈教育参考<span>·</span>使用说明</button></footer>
+<dialog aria-labelledby="modalheading"><button class="close" aria-label="关闭"><i data-i="x"></i></button><div id="modalbody"></div></dialog>
+<dialog id="call" aria-labelledby="vtitle">
+ <div class="callTop"><span><i data-i="audio-lines"></i>网页语音通话</span><button id="vclose" aria-label="关闭通话窗口"><i data-i="x"></i></button></div>
+ <div class="portrait"><div><img src="boy.svg" alt="穿海亮校服的小海"></div></div>
+ <h2 id="vtitle">小海</h2>
+ <div class="vmeta"><span id="vstatus" role="status"></span><time id="timer" hidden>00:00</time></div>
+ <div id="log" role="log" aria-label="通话字幕"></div>
+ <div id="draft" hidden></div>
+ <form id="sayHere" autocomplete="off" hidden>
+  <input id="sayInput" aria-label="在通话中提问" type="text" placeholder="输入你遇到的情况…" enterkeyhint="send" maxlength="500">
+  <button id="saySend" type="submit" aria-label="发送，查看小海回答"><i data-i="send"></i>发送</button>
+ </form>
+ <button type="button" id="holdTalk" hidden>按住说话</button><div class="callActions">
+  <button id="vtext"><span><i data-i="keyboard"></i></span>打字提问</button>
+  <button id="connect"><span><i data-i="phone"></i></span><b>开始通话</b></button>
+  <button id="stopcall" hidden><span><i data-i="phone-off"></i></span>挂断</button>
+  <button id="vmute" hidden aria-pressed="false"><span><i data-i="mic"></i></span><b>静音</b></button>
+  <button id="vsos"><span><i data-i="siren"></i></span>紧急求助</button>
+ </div>
+ <p class="vnote"><i data-i="lock-keyhole"></i>语音在本机识别，回答以文字显示</p>
+</dialog>
+<script src="data.js"></script><script src="brain.js"></script><script src="spoken.js"></script><script src="ui.js"></script><script src="call.js"></script>
+<script defer src="ort.wasm.min.js" onload="loadAI()" onerror="ready='off'"></script>
+<script src="local.js" defer></script></body></html>
